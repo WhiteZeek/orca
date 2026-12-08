@@ -149,8 +149,11 @@ export function* fencedLines(text: string, from = 0): Generator<FencedLine> {
     if (item) {
       items.push(item)
     }
-    const fence = openingFence(line.text)
-    block = fence && { fence, open: line, container: items.at(-1)?.contentColumn ?? 0 }
+    const container = items.at(-1)?.contentColumn ?? 0
+    // Four columns past its container, a fence line is indented code or text, not an opening.
+    const opened = openingFence(line.text)
+    const fence = opened && opened.column <= container + 3 ? opened : null
+    block = fence && { fence, open: line, container }
     paragraph =
       !blank &&
       !item &&
